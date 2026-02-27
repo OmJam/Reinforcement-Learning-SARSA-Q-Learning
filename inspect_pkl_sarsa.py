@@ -1,6 +1,6 @@
 import pickle
 
-pkl_path = "pre-trained-SARSA.pkl"  # change to your file name if needed
+pkl_path = "pre-trained-SARSA.pkl"
 
 with open(pkl_path, "rb") as f:
     Q = pickle.load(f)

@@ -1,6 +1,6 @@
 import pickle
 
-pkl_path = "Q-table-Q-Learning.pkl"  # change to your file name if needed
+pkl_path = "Q-table-Q-Learning.pkl"
 
 with open(pkl_path, "rb") as f:
     Q = pickle.load(f)
