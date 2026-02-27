@@ -1,19 +1,19 @@
 from auxFunctions import getState, createEmptyQTable, maxAction, save_obj
-import gym
+import gymnasium as gym
 import random
 import numpy as np
 
-env = gym.make('MountainCar-v0')
+env = gym.make("MountainCar-v0")
 env._max_episode_steps = 1000
 
 # Create an empty Q-table
 Q = createEmptyQTable()
 
-# Hyperparameters 
-alpha = 0.1 # Learning Rate
-gamma = 0.9 # Discount Factor 
-epsilon = 1 # e-Greedy 
-episodes = 50000 # number of episodes
+# Hyperparameters
+alpha = 0.1  # Learning Rate
+gamma = 0.99  # Discount Factor
+epsilon = 1  # e-Greedy
+episodes = 50000  # number of episodes
 
 score = 0
 # Variable to keep track of the total score obtained
@@ -22,12 +22,12 @@ total_score = np.zeros(episodes)
 
 for i in range(episodes):
     done = False
-    observation = env.reset()
+    observation, info = env.reset()
     state = getState(observation)
-    
+
     if i % 500 == 0:
-        print(f'episode: {i}, score: {score}, epsilon: {epsilon:0.3f}')
-    
+        print(f"episode: {i}, score: {score}, epsilon: {epsilon:0.3f}")
+
     score = 0
     while not done:
         # e-Greedy strategy
@@ -37,27 +37,36 @@ for i in range(episodes):
         # Take best action with probability 1-epsilon
         else:
             action = maxAction(Q, state)
-        
-        # Observe next state based on 
-        next_observation, reward, done, info = env.step(action)
+
+        # Observe next state based on
+        next_observation, reward, terminated, truncated, info = env.step(action)
+        done = terminated or truncated
         next_state = getState(next_observation)
-        
+
         # Add reward to the score of the episode
         score += reward
-        
+
         # Get next action
         next_action = maxAction(Q, next_state)
-        
+
         # Update Q value for state and action given the bellman equation
-        Q[state, action] = Q[state, action] + alpha * (reward + gamma * Q[next_state, next_action] - Q[state, action]) 
-        
+        Q[state, action] = Q[state, action] + alpha * (
+            reward + gamma * Q[next_state, next_action] - Q[state, action]
+        )
+
         # Move to next state
         state = next_state
 
     # Save score for this episode
     total_score[i] = score
-    # Reduce epsilon 
-    epsilon = epsilon - 2/episodes if epsilon > 0.01 else 0.01
+    # Reduce epsilon
+    epsilon = epsilon - 1 / episodes if epsilon > 0.01 else 0.01
 
 # Save Q-table as .pkl file
-save_obj(Q, 'Q-table-Q-Learning')
+save_obj(Q, "Q-table-Q-Learning")
+
+print("\n=== Q-learning Baseline Summary ===")
+print("Average last 1000 episodes:", total_score[-1000:].mean())
+print("Average last 100 episodes:", total_score[-100:].mean())
+print("Best (max) episode score:", total_score.max())
+print("Worst (min) episode score:", total_score.min())
